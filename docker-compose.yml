@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos MySQL
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root 
+      MYSQL_DATABASE: proyecto_db 
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - devops_network
+
+  # 2. Microservicio de Ventas (Backend)
+  backend-ventas:
+    build:
+      context: ./back-Ventas_SpringBoot/Springboot-API-REST
+    container_name: backend_ventas
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+    networks:
+      - devops_network
+
+  # 3. Microservicio de Despachos (Backend)
+  backend-despachos:
+    build:
+      context: ./back-Despachos_SpringBoot/Springboot-API-REST-DESPACHO
+    container_name: backend_despachos
+    ports:
+      - "8082:8080"
+    depends_on:
+      - db
+    networks:
+      - devops_network
+
+  # 4. Aplicación React (Frontend)
+  frontend:
+    build:
+      context: ./front_despacho
+    container_name: frontend_app
+    ports:
+      - "80:8080" 
+    depends_on:
+      - backend-ventas
+      - backend-despachos
+    networks:
+      - devops_network
+
+# Configuración de red interna
+networks:
+  devops_network:
+    driver: bridge
+
+# Configuración de persistencia de datos (Volumen)
+volumes:
+  db_data:
